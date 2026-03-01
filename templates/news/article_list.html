@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Новости</title>
+    <style>
+        .badge {
+            display: inline-block;
+            padding: 5px 10px;
+            margin: 2px;
+            border-radius: 3px;
+            background-color: #6c757d;
+            color: white;
+        }
+        .badge-primary {
+            background-color: #007bff;
+        }
+        .article {
+            margin-bottom: 30px;
+            border-bottom: 1px solid #ccc;
+            padding-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Новости</h1>
+
+    {% for article in articles %}
+        <div class="article">
+            <h2>{{ article.title }}</h2>
+            <p><small>Опубликовано: {{ article.published_at|date:"d.m.Y H:i" }}</small></p>
+
+            {% if article.image %}
+                <img src="{{ article.image.url }}" alt="{{ article.title }}" style="max-width: 300px;">
+            {% endif %}
+
+            <p>{{ article.text|truncatewords:50 }}</p>
+
+            <div class="tags">
+                <strong>Разделы:</strong>
+                <!-- Сначала основной раздел -->
+                {% for scope in article.scopes.all %}
+                    {% if scope.is_main %}
+                        <span class="badge badge-primary">{{ scope.tag.name }}</span>
+                    {% endif %}
+                {% endfor %}
+
+                <!-- Потом остальные -->
+                {% for scope in article.scopes.all %}
+                    {% if not scope.is_main %}
+                        <span class="badge">{{ scope.tag.name }}</span>
+                    {% endif %}
+                {% endfor %}
+            </div>
+        </div>
+    {% empty %}
+        <p>Нет новостей</p>
+    {% endfor %}
+</body>
+</html>
